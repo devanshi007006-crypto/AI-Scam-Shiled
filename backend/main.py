@@ -51,16 +51,27 @@ app = FastAPI(
     version="2.0.0",
 )
 
-cors_origins = os.getenv(
-    "CORS_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174",
-).split(",")
+DEFAULT_LOCAL_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+]
+raw_cors_origins = os.getenv("CORS_ORIGINS", "")
+parsed_env_origins = [
+    o.strip().rstrip("/")
+    for o in raw_cors_origins.split(",")
+    if o.strip() and o.strip() != "*"
+]
+allowed_origins = list(dict.fromkeys(DEFAULT_LOCAL_ORIGINS + parsed_env_origins))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in cors_origins if o.strip()],
+    allow_origins=allowed_origins,
+    allow_origin_regex=r"^https://[a-zA-Z0-9-]+\.vercel\.app$",
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"],
 )
 
 
