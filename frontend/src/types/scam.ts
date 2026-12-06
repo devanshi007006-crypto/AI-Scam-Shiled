@@ -30,6 +30,8 @@ export interface UrlFinding {
   verified_findings: string[];
   unconfirmed_indicators: string[];
   reputation_status: string;
+  history_saved?: boolean;
+  history_save_error?: string | null;
 }
 
 export interface Recommendation {
@@ -73,6 +75,8 @@ export interface AnalysisResult {
   local_risk_score?: number | null;
   gemini_analysis?: GeminiAnalysis | null;
   gemini_status?: string | null;
+  history_saved?: boolean;
+  history_save_error?: string | null;
 }
 
 export interface HistoryItem {

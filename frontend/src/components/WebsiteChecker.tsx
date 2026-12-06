@@ -121,6 +121,15 @@ export default function WebsiteChecker({
 
       {!loading && finding && (
         <div className="space-y-5">
+          {finding.history_saved === false && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-[#E32636]/50 bg-[#181818] px-4 py-3 text-xs text-[#AEB4BE]">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#E32636]" />
+              <div>
+                <span className="font-semibold text-[#F5F5F5]">History not saved: </span>
+                <span>{finding.history_save_error || 'Unable to persist this URL check to Supabase.'}</span>
+              </div>
+            </div>
+          )}
           <div className="rounded-xl border border-[#303030] bg-[#181818] p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1.5">

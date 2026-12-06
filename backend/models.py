@@ -91,6 +91,8 @@ class UrlFinding(BaseModel):
     verified_findings: List[str]
     unconfirmed_indicators: List[str]
     reputation_status: str
+    history_saved: bool = True
+    history_save_error: Optional[str] = None
 
 
 class Recommendation(BaseModel):
@@ -124,6 +126,8 @@ class AnalysisResult(BaseModel):
     local_risk_score: Optional[int] = None
     gemini_analysis: Optional[Dict[str, Any]] = None
     gemini_status: Optional[str] = None
+    history_saved: bool = True
+    history_save_error: Optional[str] = None
 
 
 class HistoryItem(BaseModel):

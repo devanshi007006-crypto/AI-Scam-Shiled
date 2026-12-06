@@ -10,6 +10,16 @@ export default function RiskReport({ result }: { result: AnalysisResult | null }
 
   return (
     <div className="space-y-5">
+      {result.history_saved === false && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-[#E32636]/50 bg-[#181818] px-4 py-3 text-xs text-[#AEB4BE]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E32636]" />
+          <div>
+            <span className="font-semibold text-[#F5F5F5]">History not saved: </span>
+            <span>{result.history_save_error || 'Unable to persist this record to Supabase.'}</span>
+          </div>
+        </div>
+      )}
+
       <RiskScoreCard result={result} />
 
       {(result.suspicious_phrases?.length > 0 || result.extracted_urls?.length > 0) && (

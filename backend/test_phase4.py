@@ -85,4 +85,23 @@ with patch.dict(
     assert r_unauth_url.status_code == 401, r_unauth_url.text
     print("[PASS] Protected /api/history, /api/stats, /api/analyze, /api/analyze-email, /api/check-url deny unauthenticated access (401)")
 
+# 5. Non-blocking persistence: if Supabase save fails, /api/analyze still returns 200 with full result + history_save_error
+from fastapi import HTTPException
+with (
+    patch.dict(os.environ, {"SUPABASE_URL": "https://example.supabase.co", "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test"}),
+    patch("main.validate_supabase_token", return_value={"id": "00000000-0000-0000-0000-000000000001", "email": "user@example.com", "access_token": "tok"}),
+    patch("main.save_analysis_supabase", side_effect=HTTPException(status_code=502, detail="Failed to save analysis to Supabase (404 PGRST205): table not found")),
+):
+    r_nonblock = client.post(
+        "/api/analyze",
+        headers={"Authorization": "Bearer tok"},
+        json={"content": "URGENT: Your SBI YONO account will be BLOCKED! Verify OTP at http://sbi-kyc.xyz", "save_history": True},
+    )
+    assert r_nonblock.status_code == 200, r_nonblock.text
+    d_nb = r_nonblock.json()
+    assert d_nb["risk_score"] >= 50
+    assert d_nb["history_saved"] is False
+    assert "PGRST205" in (d_nb["history_save_error"] or "")
+    print("[PASS] Non-blocking Supabase save failure still returns 200 + full analysis:", d_nb["risk_score"], d_nb["history_save_error"])
+
 print("\nALL PHASE 4 BACKEND TESTS PASSED.")

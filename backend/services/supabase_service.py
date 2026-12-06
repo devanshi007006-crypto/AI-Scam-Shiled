@@ -82,6 +82,21 @@ def _headers_for_user(access_token: str) -> Dict[str, str]:
     }
 
 
+def _format_postgrest_error(resp: httpx.Response, action: str) -> str:
+    code = ""
+    msg = ""
+    try:
+        data = resp.json()
+        if isinstance(data, dict):
+            code = str(data.get("code") or "")
+            msg = str(data.get("message") or data.get("hint") or "")
+    except Exception:
+        msg = (resp.text or "")[:180].strip()
+
+    tag = f"{resp.status_code} {code}".strip()
+    return f"{action} ({tag}): {msg}" if msg else f"{action} ({tag})."
+
+
 def save_analysis_supabase(record: Dict[str, Any], user: Dict[str, Any]) -> None:
     """
     Inserts an anonymized/minimized analysis record into public.analysis_history.
@@ -127,7 +142,10 @@ def save_analysis_supabase(record: Dict[str, Any], user: Dict[str, Any]) -> None
         timeout=8.0,
     )
     if resp.status_code not in (200, 201):
-        raise HTTPException(status_code=502, detail="Failed to save analysis to Supabase.")
+        raise HTTPException(
+            status_code=502,
+            detail=_format_postgrest_error(resp, "Failed to save analysis to Supabase"),
+        )
 
 
 def _row_to_history_item(row: Dict[str, Any]) -> Dict[str, Any]:

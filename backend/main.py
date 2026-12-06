@@ -75,12 +75,23 @@ app.add_middleware(
 )
 
 
-def _persist_record(record: Dict[str, Any], user: Optional[Dict[str, Any]]) -> None:
+def _persist_record(record: Dict[str, Any], user: Optional[Dict[str, Any]]) -> tuple[bool, Optional[str]]:
     if is_supabase_configured():
-        if user:
+        if not user:
+            return False, "Not signed in; history was not saved to Supabase."
+        try:
             save_analysis_supabase(record, user)
+            return True, None
+        except HTTPException as exc:
+            return False, str(exc.detail)
+        except Exception:
+            return False, "Unable to reach Supabase to save analysis history."
     else:
-        save_analysis(record)
+        try:
+            save_analysis(record)
+            return True, None
+        except Exception:
+            return False, "Failed to save analysis to local SQLite history."
 
 
 def _compute_stats_from_items(items: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -260,7 +271,9 @@ def analyze_content(req: AnalyzeRequest, authorization: Optional[str] = Header(d
     user = validate_supabase_token(authorization, require_auth=is_supabase_configured())
     result = _run_full_analysis(req.content, context_type=req.context_type, sender_info=req.sender_info)
     if req.save_history:
-        _persist_record(result, user)
+        saved, save_err = _persist_record(result, user)
+        result["history_saved"] = saved
+        result["history_save_error"] = save_err
     return result
 
 
@@ -307,7 +320,9 @@ def analyze_email(req: EmailAnalyzeRequest, authorization: Optional[str] = Heade
             result["risk_level"] = "CRITICAL" if sc >= 75 else "HIGH" if sc >= 50 else "MODERATE" if sc >= 25 else "LOW"
 
     if req.save_history:
-        _persist_record(result, user)
+        saved, save_err = _persist_record(result, user)
+        result["history_saved"] = saved
+        result["history_save_error"] = save_err
     return result
 
 
@@ -360,7 +375,9 @@ def check_url(req: UrlCheckRequest, authorization: Optional[str] = Header(defaul
             "gemini_analysis": None,
             "gemini_status": "Static URL inspection only.",
         }
-        _persist_record(record, user)
+        saved, save_err = _persist_record(record, user)
+        finding["history_saved"] = saved
+        finding["history_save_error"] = save_err
     return finding
 
 
