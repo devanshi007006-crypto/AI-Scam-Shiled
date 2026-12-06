@@ -60,6 +60,7 @@ export default function App() {
   const [selectedHistoryItem, setSelectedHistoryItem] = useState<HistoryItem | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authNotice, setAuthNotice] = useState('');
 
   const refreshData = useCallback(async () => {
     if (isSupabaseEnabled && !session) {
@@ -129,7 +130,12 @@ export default function App() {
   };
 
   const meta = PAGE_META[activeTab];
+  const isAuthenticated = !isSupabaseEnabled || Boolean(session);
   const requiresAuthForHistory = isSupabaseEnabled && !session;
+  const openAuthPrompt = (msg = 'Sign in or create an account to run scam, URL, and email analyses.') => {
+    setAuthNotice(msg);
+    setShowAuthModal(true);
+  };
 
   return (
     <div className="flex min-h-screen bg-[#090909] text-[#F5F5F5]">
@@ -156,19 +162,30 @@ export default function App() {
           userEmail={session?.user?.email}
           supabaseEnabled={isSupabaseEnabled}
           onOpenMobile={() => setMobileOpen(true)}
-          onOpenAuth={() => setShowAuthModal(true)}
+          onOpenAuth={() => {
+            setAuthNotice('');
+            setShowAuthModal(true);
+          }}
           onSignOut={handleSignOut}
         />
 
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
           {showAuthModal ? (
-            <AuthView onSuccess={() => setShowAuthModal(false)} />
+            <AuthView
+              notice={authNotice || undefined}
+              onSuccess={() => {
+                setAuthNotice('');
+                setShowAuthModal(false);
+              }}
+            />
           ) : (
             <>
               {activeTab === 'dashboard' && (
                 <Dashboard
                   stats={stats}
                   history={history}
+                  isAuthenticated={isAuthenticated}
+                  onRequireAuth={() => openAuthPrompt()}
                   onNavigate={setActiveTab}
                   onAnalysisComplete={handleAnalysisComplete}
                   onOpenHistoryItem={handleOpenHistoryItem}
@@ -178,6 +195,8 @@ export default function App() {
               {activeTab === 'analyze' && (
                 <ScamAnalyzer
                   activeResult={activeResult}
+                  isAuthenticated={isAuthenticated}
+                  onRequireAuth={() => openAuthPrompt()}
                   onResult={(res) => {
                     setActiveResult(res);
                     refreshData();
@@ -185,9 +204,21 @@ export default function App() {
                 />
               )}
 
-              {activeTab === 'website' && <WebsiteChecker onSavedHistory={refreshData} />}
+              {activeTab === 'website' && (
+                <WebsiteChecker
+                  isAuthenticated={isAuthenticated}
+                  onRequireAuth={() => openAuthPrompt()}
+                  onSavedHistory={refreshData}
+                />
+              )}
 
-              {activeTab === 'email' && <EmailAnalyzer onSavedHistory={refreshData} />}
+              {activeTab === 'email' && (
+                <EmailAnalyzer
+                  isAuthenticated={isAuthenticated}
+                  onRequireAuth={() => openAuthPrompt()}
+                  onSavedHistory={refreshData}
+                />
+              )}
 
               {activeTab === 'history' &&
                 (requiresAuthForHistory ? (

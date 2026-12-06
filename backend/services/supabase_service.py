@@ -7,7 +7,11 @@ from fastapi import HTTPException
 def is_supabase_configured() -> bool:
     url = os.getenv("SUPABASE_URL", "").strip()
     key = (os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or "").strip()
-    return bool(url and key)
+    if not url or not key:
+        return False
+    if "your-project-ref" in url or "your-supabase-publishable" in key:
+        return False
+    return True
 
 
 def _get_supabase_config() -> tuple[str, str]:

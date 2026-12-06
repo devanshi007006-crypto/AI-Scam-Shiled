@@ -257,7 +257,7 @@ def health_check():
 
 @app.post("/api/analyze", response_model=AnalysisResult)
 def analyze_content(req: AnalyzeRequest, authorization: Optional[str] = Header(default=None)):
-    user = validate_supabase_token(authorization, require_auth=False)
+    user = validate_supabase_token(authorization, require_auth=is_supabase_configured())
     result = _run_full_analysis(req.content, context_type=req.context_type, sender_info=req.sender_info)
     if req.save_history:
         _persist_record(result, user)
@@ -266,7 +266,7 @@ def analyze_content(req: AnalyzeRequest, authorization: Optional[str] = Header(d
 
 @app.post("/api/analyze-email", response_model=AnalysisResult)
 def analyze_email(req: EmailAnalyzeRequest, authorization: Optional[str] = Header(default=None)):
-    user = validate_supabase_token(authorization, require_auth=False)
+    user = validate_supabase_token(authorization, require_auth=is_supabase_configured())
     parts = []
     if req.subject:
         parts.append(f"Subject: {req.subject.strip()}")
@@ -313,7 +313,7 @@ def analyze_email(req: EmailAnalyzeRequest, authorization: Optional[str] = Heade
 
 @app.post("/api/check-url", response_model=UrlFinding)
 def check_url(req: UrlCheckRequest, authorization: Optional[str] = Header(default=None)):
-    user = validate_supabase_token(authorization, require_auth=False)
+    user = validate_supabase_token(authorization, require_auth=is_supabase_configured())
     finding = analyze_single_url(req.url)
     if req.save_history:
         risk_score = finding["risk_score"]

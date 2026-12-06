@@ -18,10 +18,17 @@ const CONTEXT_OPTIONS = [
 
 interface ScamAnalyzerProps {
   activeResult: AnalysisResult | null;
+  isAuthenticated?: boolean;
+  onRequireAuth?: () => void;
   onResult: (res: AnalysisResult) => void;
 }
 
-export default function ScamAnalyzer({ activeResult, onResult }: ScamAnalyzerProps) {
+export default function ScamAnalyzer({
+  activeResult,
+  isAuthenticated = true,
+  onRequireAuth,
+  onResult,
+}: ScamAnalyzerProps) {
   const [content, setContent] = useState('');
   const [contextType, setContextType] = useState('auto');
   const [senderInfo, setSenderInfo] = useState('');
@@ -30,6 +37,10 @@ export default function ScamAnalyzer({ activeResult, onResult }: ScamAnalyzerPro
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      onRequireAuth?.();
+      return;
+    }
     if (content.trim().length < 3) {
       setError('Please enter at least 3 characters to analyze.');
       return;

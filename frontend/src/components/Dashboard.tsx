@@ -47,6 +47,8 @@ const QUICK_CATEGORIES = [
 interface DashboardProps {
   stats: DashboardStats | null;
   history: HistoryItem[];
+  isAuthenticated?: boolean;
+  onRequireAuth?: () => void;
   onNavigate: (tab: NavTab) => void;
   onAnalysisComplete: (result: AnalysisResult) => void;
   onOpenHistoryItem: (item: HistoryItem) => void;
@@ -55,6 +57,8 @@ interface DashboardProps {
 export default function Dashboard({
   stats,
   history,
+  isAuthenticated = true,
+  onRequireAuth,
   onNavigate,
   onAnalysisComplete,
   onOpenHistoryItem,
@@ -66,6 +70,10 @@ export default function Dashboard({
 
   const handleQuickAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      onRequireAuth?.();
+      return;
+    }
     if (quickText.trim().length < 3) {
       setError('Please enter at least 3 characters to analyze.');
       return;

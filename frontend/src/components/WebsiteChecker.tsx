@@ -15,7 +15,15 @@ import type { RiskLevel, UrlFinding } from '../types/scam';
 import RiskBadge from './ui/RiskBadge';
 import { ErrorState, LoadingState } from './ui/StatusStates';
 
-export default function WebsiteChecker({ onSavedHistory }: { onSavedHistory?: () => void }) {
+export default function WebsiteChecker({
+  isAuthenticated = true,
+  onRequireAuth,
+  onSavedHistory,
+}: {
+  isAuthenticated?: boolean;
+  onRequireAuth?: () => void;
+  onSavedHistory?: () => void;
+}) {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -23,6 +31,10 @@ export default function WebsiteChecker({ onSavedHistory }: { onSavedHistory?: ()
 
   const handleCheck = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      onRequireAuth?.();
+      return;
+    }
     const trimmed = url.trim();
     if (trimmed.length < 4 || !trimmed.includes('.')) {
       setError('Please enter a valid URL or domain name (e.g. https://example.com).');

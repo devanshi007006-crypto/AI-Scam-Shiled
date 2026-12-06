@@ -16,7 +16,9 @@ class GeminiStructuredOutput(BaseModel):
 def is_vertex_configured() -> bool:
     project = os.getenv("GOOGLE_CLOUD_PROJECT", "").strip()
     location = os.getenv("GOOGLE_CLOUD_LOCATION", "").strip()
-    return bool(project and location)
+    if not project or not location or "your-gcp-project" in project:
+        return False
+    return True
 
 
 def analyze_with_vertex_gemini(
@@ -34,7 +36,7 @@ def analyze_with_vertex_gemini(
     use_enterprise = os.getenv("GOOGLE_GENAI_USE_ENTERPRISE", "true").strip().lower() == "true"
     model_name = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip() or "gemini-2.0-flash"
 
-    if not project:
+    if not project or "your-gcp-project" in project:
         return None, "Vertex AI not configured (GOOGLE_CLOUD_PROJECT unset); using local engine only."
 
     try:

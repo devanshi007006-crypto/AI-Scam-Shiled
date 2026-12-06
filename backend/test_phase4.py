@@ -77,6 +77,12 @@ with patch.dict(
     assert r_unauth_hist.status_code == 401, r_unauth_hist.text
     r_unauth_stats = client.get("/api/stats")
     assert r_unauth_stats.status_code == 401, r_unauth_stats.text
-    print("[PASS] Protected /api/history & /api/stats deny unauthenticated access (401)")
+    r_unauth_analyze = client.post("/api/analyze", json={"content": "Test suspicious message", "save_history": False})
+    assert r_unauth_analyze.status_code == 401, r_unauth_analyze.text
+    r_unauth_email = client.post("/api/analyze-email", json={"body": "Test email body", "save_history": False})
+    assert r_unauth_email.status_code == 401, r_unauth_email.text
+    r_unauth_url = client.post("/api/check-url", json={"url": "https://example.com", "save_history": False})
+    assert r_unauth_url.status_code == 401, r_unauth_url.text
+    print("[PASS] Protected /api/history, /api/stats, /api/analyze, /api/analyze-email, /api/check-url deny unauthenticated access (401)")
 
 print("\nALL PHASE 4 BACKEND TESTS PASSED.")

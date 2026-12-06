@@ -48,7 +48,15 @@ const EMAIL_SAMPLES = [
   },
 ];
 
-export default function EmailAnalyzer({ onSavedHistory }: { onSavedHistory?: () => void }) {
+export default function EmailAnalyzer({
+  isAuthenticated = true,
+  onRequireAuth,
+  onSavedHistory,
+}: {
+  isAuthenticated?: boolean;
+  onRequireAuth?: () => void;
+  onSavedHistory?: () => void;
+}) {
   const [senderDisplayName, setSenderDisplayName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -60,6 +68,10 @@ export default function EmailAnalyzer({ onSavedHistory }: { onSavedHistory?: () 
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      onRequireAuth?.();
+      return;
+    }
     if (body.trim().length < 3) {
       setError('Please enter at least 3 characters in the email body.');
       return;
