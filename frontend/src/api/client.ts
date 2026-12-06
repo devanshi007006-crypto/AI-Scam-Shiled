@@ -7,7 +7,14 @@ import type {
   UrlFinding,
 } from '../types/scam';
 
-const API_BASE = '/api';
+const rawApiBase = (import.meta.env.API_BASE_URL_1 as string | undefined)
+  ?.trim()
+  .replace(/\/+$/, '');
+const API_BASE = rawApiBase
+  ? rawApiBase.endsWith('/api')
+    ? rawApiBase
+    : `${rawApiBase}/api`
+  : '/api';
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let authHeader: Record<string, string> = {};
